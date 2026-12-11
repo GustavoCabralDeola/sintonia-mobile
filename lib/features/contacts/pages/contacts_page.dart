@@ -1,0 +1,199 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:sintonia_mobile/core/routes/app_route_paths.dart';
+import 'package:sintonia_mobile/features/contacts/models/contact.dart';
+import 'package:sintonia_mobile/features/contacts/widgets/contact_card.dart';
+import 'package:sintonia_mobile/features/contacts/widgets/contact_form_dialog.dart';
+import 'package:sintonia_mobile/features/contacts/widgets/contacts_search_field.dart';
+import 'package:sintonia_mobile/shared/conversations/widgets/app_conversations_navigation_bar.dart';
+import 'package:sintonia_mobile/shared/conversations/widgets/app_conversations_page_header.dart';
+import 'package:sintonia_mobile/shared/widgets/app_colors.dart';
+
+class ContactsPage extends StatefulWidget {
+  ContactsPage({super.key});
+
+  static final route = AppRoutePaths.contacts;
+
+  @override
+  State<ContactsPage> createState() => ContactsPageState();
+}
+
+class ContactsPageState extends State<ContactsPage> {
+  final List<Contact> contactsList = [
+    Contact(name: 'Beatriz Lima', email: 'beatriz.lima@example.com'),
+    Contact(name: 'Camila Rocha', email: 'camila.rocha@example.com'),
+    Contact(name: 'Lucas Almeida', email: 'lucas.almeida@example.com'),
+    Contact(name: 'Mariana Costa', email: 'mariana.costa@example.com'),
+    Contact(name: 'Rafael Souza', email: 'rafael.souza@example.com'),
+  ];
+  String searchQuery = '';
+
+  List<Contact> get visibleContacts {
+    final query = searchQuery.trim().toLowerCase();
+    return contactsList
+        .where(
+          (contact) =>
+              contact.name.toLowerCase().contains(query) ||
+              contact.email.toLowerCase().contains(query),
+        )
+        .toList()
+      ..sort((first, second) => first.name.compareTo(second.name));
+  }
+
+  Future<void> addContact() async {
+    final contact = await showDialog<Contact>(
+      context: context,
+      builder: (context) => ContactFormDialog(),
+    );
+    if (contact != null && mounted) {
+      setState(() => contactsList.add(contact));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final contacts = visibleContacts;
+    return Scaffold(
+      backgroundColor: AppColors.deepViolet,
+      body: SafeArea(
+        bottom: false,
+        child: DefaultTextStyle(
+          style: TextStyle(fontFamily: 'Inter'),
+          child: Column(
+            children: [
+              AppConversationsPageHeader(
+                title: 'Contatos',
+                bottomPadding: 12,
+              ),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteText,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(26),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16, 17, 16, 17),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Agenda de contatos',
+                                    style: TextStyle(
+                                      color: AppColors.darkPurple,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    '${contactsList.length} contatos cadastrados',
+                                    style: TextStyle(
+                                      color: AppColors.mutedText,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            ElevatedButton.icon(
+                              onPressed: addContact,
+                              icon: Icon(Icons.add, size: 17),
+                              label: Text(
+                                'Novo contato',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.violet,
+                                foregroundColor: AppColors.whiteText,
+                                elevation: 0,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 13,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(14, 0, 14, 18),
+                        child: ContactsSearchField(
+                          onChanged: (value) =>
+                              setState(() => searchQuery = value),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 9),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Todos os contatos',
+                                style: TextStyle(
+                                  color: AppColors.darkPurple,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Nome: A–Z',
+                              style: TextStyle(
+                                color: AppColors.mutedText,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: contacts.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'Nenhum contato encontrado',
+                                  style: TextStyle(color: AppColors.mutedText),
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: EdgeInsets.fromLTRB(
+                                  14,
+                                  0,
+                                  14,
+                                  8,
+                                ),
+                                itemCount: contacts.length,
+                                separatorBuilder: (context, index) =>
+                                    SizedBox(height: 8),
+                                itemBuilder: (context, index) => ContactCard(
+                                  contact: contacts[index],
+                                  colorIndex: index,
+                                ),
+                              ),
+                      ),
+                      AppConversationsNavigationBar(
+                        bottomInset: MediaQuery.viewPaddingOf(context).bottom,
+                        selectedLabel: 'Contatos',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
