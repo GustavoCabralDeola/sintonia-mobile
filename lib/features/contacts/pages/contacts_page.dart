@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:sintonia_mobile/core/api/api_client.dart';
 import 'package:sintonia_mobile/features/contacts/services/contacts_service.dart';
 import 'package:sintonia_mobile/core/routes/app_route_paths.dart';
@@ -22,9 +21,7 @@ class ContactsPage extends StatefulWidget {
 }
 
 class ContactsPageState extends State<ContactsPage> {
-  late final ContactsService _service = ContactsService(
-    dio: context.read<Dio>(),
-  );
+  final ContactsService _service = ContactsService.mock();
   List<Contact> contactsList = [];
   String searchQuery = '';
   String? errorMessage;
@@ -130,10 +127,7 @@ class ContactsPageState extends State<ContactsPage> {
           style: TextStyle(fontFamily: 'Inter'),
           child: Column(
             children: [
-              AppConversationsPageHeader(
-                title: 'Contatos',
-                bottomPadding: 12,
-              ),
+              AppConversationsPageHeader(title: 'Contatos', bottomPadding: 12),
               Expanded(
                 child: Container(
                   width: double.infinity,
@@ -168,6 +162,14 @@ class ContactsPageState extends State<ContactsPage> {
                                     style: TextStyle(
                                       color: AppColors.mutedText,
                                       fontSize: 12,
+                                    ),
+                                  ),
+                                  SizedBox(height: 3),
+                                  Text(
+                                    'Dados de demonstração',
+                                    style: TextStyle(
+                                      color: AppColors.mutedText,
+                                      fontSize: 10,
                                     ),
                                   ),
                                 ],
@@ -242,21 +244,16 @@ class ContactsPageState extends State<ContactsPage> {
                             : RefreshIndicator(
                                 onRefresh: _load,
                                 child: ListView.separated(
-                                padding: EdgeInsets.fromLTRB(
-                                  14,
-                                  0,
-                                  14,
-                                  8,
+                                  padding: EdgeInsets.fromLTRB(14, 0, 14, 8),
+                                  itemCount: contacts.length,
+                                  separatorBuilder: (context, index) =>
+                                      SizedBox(height: 8),
+                                  itemBuilder: (context, index) => ContactCard(
+                                    contact: contacts[index],
+                                    colorIndex: index,
+                                    onDelete: () => _delete(contacts[index]),
+                                  ),
                                 ),
-                                itemCount: contacts.length,
-                                separatorBuilder: (context, index) =>
-                                    SizedBox(height: 8),
-                                itemBuilder: (context, index) => ContactCard(
-                                  contact: contacts[index],
-                                  colorIndex: index,
-                                  onDelete: () => _delete(contacts[index]),
-                                ),
-                              ),
                               ),
                       ),
                       AppConversationsNavigationBar(

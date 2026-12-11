@@ -168,14 +168,15 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   decoration: _inputDecoration(
-                    label: 'E-mail',
+                    label: 'E-mail (opcional)',
                     hint: 'ana@empresa.com',
                     icon: Icons.mail_outline,
                   ),
                   validator: (value) {
                     final email = value?.trim() ?? '';
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                        .hasMatch(email)) {
+                    if (email.isNotEmpty &&
+                        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(email)) {
                       return 'Informe um e-mail válido';
                     }
                     return null;

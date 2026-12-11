@@ -1,5 +1,5 @@
 class Contact {
-  Contact({required this.name, required this.email, this.phone, this.id});
+  Contact({required this.name, this.email = '', this.phone, this.id});
 
   final int? id;
   final String name;
@@ -11,16 +11,16 @@ class Contact {
 
   factory Contact.fromApi(Map<String, dynamic> json) {
     final name = json['name'];
-    final email = json['email'];
-    if (name is! String || email is! String) {
-      throw const FormatException('Contato sem nome ou e-mail.');
+    if (name is! String) {
+      throw const FormatException('Contato sem nome.');
     }
     final id = json['id'];
     final phone = json['phone'];
+    final email = json['email'];
     return Contact(
       id: id is num ? id.toInt() : null,
       name: name,
-      email: email,
+      email: email is String ? email : '',
       phone: phone is String && phone.isNotEmpty ? phone : null,
     );
   }

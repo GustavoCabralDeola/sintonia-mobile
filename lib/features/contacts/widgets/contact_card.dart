@@ -30,78 +30,77 @@ class ContactCard extends StatelessWidget {
     return GestureDetector(
       onLongPress: onDelete,
       child: Container(
-      padding: EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: AppColors.inputBackground,
-        border: Border.all(color: AppColors.inputBorder),
-        borderRadius: BorderRadius.circular(17),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: colors.$1,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              contact.initials,
-              style: TextStyle(
-                color: colors.$2,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+        padding: EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          color: AppColors.inputBackground,
+          border: Border.all(color: AppColors.inputBorder),
+          borderRadius: BorderRadius.circular(17),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.$1,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                contact.initials,
+                style: TextStyle(
+                  color: colors.$2,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  contact.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.darkPurple,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    contact.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.darkPurple,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  contact.phone == null
-                      ? contact.email
-                      : '${contact.email} · +${contact.phone}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 12,
+                  SizedBox(height: 3),
+                  Text(
+                    contact.phone == null
+                        ? contact.email
+                        : contact.email.isEmpty
+                        ? '+${contact.phone}'
+                        : '${contact.email} · +${contact.phone}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 12),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          SizedBox(width: 8),
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: Color(0xFFEFE9FF),
-              borderRadius: BorderRadius.circular(11),
+            SizedBox(width: 8),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: Color(0xFFEFE9FF),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(
+                Icons.chat_bubble_outline,
+                color: AppColors.violet,
+                size: 17,
+              ),
             ),
-            child: Icon(
-              Icons.chat_bubble_outline,
-              color: AppColors.violet,
-              size: 17,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 }
