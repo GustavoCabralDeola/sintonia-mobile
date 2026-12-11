@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppConversationStatusChip extends StatelessWidget {
-  const AppConversationStatusChip({
+  AppConversationStatusChip({
     required this.label,
     required this.count,
     required this.color,
@@ -24,7 +24,7 @@ class AppConversationStatusChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
           color: background,
           borderRadius: BorderRadius.circular(14),
