@@ -4,6 +4,7 @@ class DashboardMetricCard extends StatelessWidget {
   DashboardMetricCard({
     required this.label,
     required this.value,
+    required this.icon,
     required this.backgroundColor,
     required this.foregroundColor,
     super.key,
@@ -11,6 +12,7 @@ class DashboardMetricCard extends StatelessWidget {
 
   final String label;
   final int value;
+  final IconData icon;
   final Color backgroundColor;
   final Color foregroundColor;
 
@@ -19,32 +21,49 @@ class DashboardMetricCard extends StatelessWidget {
     return Container(
       height: 72,
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Row(
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: foregroundColor,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: foregroundColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  value.toString(),
+                  style: TextStyle(
+                    color: foregroundColor,
+                    fontSize: 25,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
           ),
-          SizedBox(height: 3),
-          Text(
-            value.toString(),
-            style: TextStyle(
-              color: foregroundColor,
-              fontSize: 25,
-              height: 1,
-              fontWeight: FontWeight.w700,
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: foregroundColor.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
             ),
+            child: Icon(icon, color: foregroundColor, size: 20),
           ),
         ],
       ),
