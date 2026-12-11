@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sintonia_mobile/core/auth/auth_session.dart';
 import 'package:sintonia_mobile/core/routes/app_route_paths.dart';
 import 'package:sintonia_mobile/features/account/widgets/account_profile_card.dart';
 import 'package:sintonia_mobile/features/account/widgets/account_setting_tile.dart';
@@ -61,8 +63,11 @@ class AccountPage extends StatelessWidget {
                               ),
                               SizedBox(height: 16),
                               AccountProfileCard(
-                                name: 'Ana Ribeiro',
-                                email: 'ana.ribeiro@example.com',
+                                name: _displayName(
+                                  context.watch<AuthSession>().agentId,
+                                ),
+                                email:
+                                    context.watch<AuthSession>().agentId ?? '—',
                                 role: 'Atendente',
                               ),
                               SizedBox(height: 18),
@@ -104,6 +109,7 @@ class AccountPage extends StatelessWidget {
                                 height: 44,
                                 child: OutlinedButton.icon(
                                   onPressed: () {
+                                    context.read<AuthSession>().clear();
                                     Navigator.of(context)
                                         .pushNamedAndRemoveUntil(
                                           LoginPage.route,
@@ -149,4 +155,16 @@ class AccountPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "ana.ribeiro@empresa.com" → "Ana Ribeiro".
+String _displayName(String? email) {
+  if (email == null || email.isEmpty) return 'Atendente';
+  return email
+      .split('@')
+      .first
+      .split(RegExp(r'[._-]+'))
+      .where((part) => part.isNotEmpty)
+      .map((part) => part[0].toUpperCase() + part.substring(1))
+      .join(' ');
 }

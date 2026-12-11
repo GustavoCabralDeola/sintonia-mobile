@@ -1,63 +1,50 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:sintonia_mobile/features/conversations/pages/conversations_page.dart';
+import 'package:sintonia_mobile/core/api/api_client.dart';
+import 'package:sintonia_mobile/core/auth/auth_session.dart';
+import 'package:sintonia_mobile/core/realtime/realtime_client.dart';
 import 'package:sintonia_mobile/features/login/controllers/login_controller.dart';
-import 'package:sintonia_mobile/features/login/controllers/sign_controller.dart';
+import 'package:sintonia_mobile/features/login/pages/login_page.dart';
 import 'package:sintonia_mobile/features/login/services/login_service.dart';
-import 'package:sintonia_mobile/features/login/services/sign_service.dart';
 import 'package:sintonia_mobile/routes.dart';
 
-void main() async {
-  final dio = Dio(
-    BaseOptions(
-      //baseUrl: 'URL_BASE',
-    ),
-  );
-
-  runApp(MyApp(dio: dio));
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.dio});
+  MyApp({super.key});
 
-  final Dio? dio;
+  final session = AuthSession();
+  late final Dio dio = createApiClient(session);
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        if (dio != null)
-          Provider<Dio>.value(value: dio!)
-        else
-          Provider<Dio>(
-            create: (_) => Dio(
-              BaseOptions(
-                //baseUrl: 'URL_BASE',
-              ),
-            ),
-            dispose: (_, dio) => dio.close(),
-          ),
+        ChangeNotifierProvider<AuthSession>.value(value: session),
+        Provider<Dio>.value(value: dio),
+        // WebSocket de eventos: conecta após o login e reconecta ao voltar.
         ChangeNotifierProvider(
-          create: (context) {
-            return LoginController(
-              loginService: LoginService(dio: context.read<Dio>()),
-            );
-          },
+          lazy: false,
+          create: (context) =>
+              RealtimeClient(dio: context.read<Dio>(), session: session),
         ),
         ChangeNotifierProvider(
-          create: (context) {
-            return SignController(
-              signService: SignService(dio: context.read<Dio>()),
-            );
-          },
+          create: (context) => LoginController(
+            loginService: LoginService(dio: context.read<Dio>()),
+            session: context.read<AuthSession>(),
+          ),
         ),
       ],
       builder: (context, child) {
         return MaterialApp(
+          navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           routes: AppRoutes.routes,
-          initialRoute: ConversationsPage.route,
+          initialRoute: LoginPage.route,
         );
       },
     );
