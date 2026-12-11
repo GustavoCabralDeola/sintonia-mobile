@@ -14,32 +14,26 @@ class ConversationSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 30,
-      padding: EdgeInsets.symmetric(horizontal: 9),
+      height: 38,
+      padding: EdgeInsets.symmetric(horizontal: 11),
       decoration: BoxDecoration(
         color: Color(0xFF322A49),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
-          Icon(Icons.search, color: AppColors.lightPurple, size: 15),
-          SizedBox(width: 6),
+          Icon(Icons.search, color: AppColors.lightPurple, size: 18),
+          SizedBox(width: 8),
           Expanded(
             child: TextField(
               key: Key('conversation-search-field'),
               controller: controller,
               onChanged: onChanged,
               textInputAction: TextInputAction.search,
-              style: TextStyle(
-                color: AppColors.whiteText,
-                fontSize: 10,
-              ),
+              style: TextStyle(color: AppColors.whiteText, fontSize: 12),
               decoration: InputDecoration(
                 hintText: 'Buscar na conversa',
-                hintStyle: TextStyle(
-                  color: AppColors.lightGray,
-                  fontSize: 10,
-                ),
+                hintStyle: TextStyle(color: AppColors.lightGray, fontSize: 12),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
@@ -52,11 +46,7 @@ class ConversationSearchField extends StatelessWidget {
                 controller.clear();
                 onChanged('');
               },
-              child: Icon(
-                Icons.close,
-                color: AppColors.lightGray,
-                size: 14,
-              ),
+              child: Icon(Icons.close, color: AppColors.lightGray, size: 17),
             ),
         ],
       ),

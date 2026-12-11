@@ -30,19 +30,19 @@ class ConversationMessageBubble extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.79,
         ),
         child: Container(
-          padding: EdgeInsets.fromLTRB(11, 9, 10, 7),
+          padding: EdgeInsets.fromLTRB(14, 12, 13, 9),
           decoration: BoxDecoration(color: background, borderRadius: radius),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (message.fromAgent)
                 Padding(
-                  padding: EdgeInsets.only(bottom: 3),
+                  padding: EdgeInsets.only(bottom: 5),
                   child: Text(
-                    'Ana | Comercial:',
+                    'Você',
                     style: TextStyle(
                       color: AppColors.darkPurple,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -54,29 +54,22 @@ class ConversationMessageBubble extends StatelessWidget {
                   message.content,
                   style: TextStyle(
                     color: AppColors.darkPurple,
-                    fontSize: 11,
+                    fontSize: 14,
                     height: 1.35,
                   ),
                 ),
-              SizedBox(height: 5),
+              SizedBox(height: 7),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
                     message.timeLabel,
-                    style: TextStyle(
-                      color: AppColors.mutedText,
-                      fontSize: 8,
-                    ),
+                    style: TextStyle(color: AppColors.mutedText, fontSize: 10),
                   ),
                   if (message.fromAgent) ...[
-                    SizedBox(width: 3),
-                    Icon(
-                      Icons.done_all,
-                      color: AppColors.mutedText,
-                      size: 11,
-                    ),
+                    SizedBox(width: 5),
+                    Icon(Icons.done_all, color: AppColors.mutedText, size: 15),
                   ],
                 ],
               ),

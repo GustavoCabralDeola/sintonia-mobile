@@ -19,8 +19,8 @@ class ConversationDetailPage extends StatefulWidget {
 class _ConversationDetailPageState extends State<ConversationDetailPage> {
   final _messageController = TextEditingController();
   final _searchController = TextEditingController();
+  final _messagesScrollController = ScrollController();
   late final List<ConversationMessage> _messages;
-  bool _isFavorite = false;
   String _searchQuery = '';
 
   @override
@@ -29,8 +29,7 @@ class _ConversationDetailPageState extends State<ConversationDetailPage> {
     final now = DateTime.now();
     _messages = [
       ConversationMessage(
-        content:
-            'Oi! Vi o anúncio de vocês no Instagram. O sistema funciona com vários atendentes no mesmo número?',
+        content: 'Oi! Vi o anúncio de vocês no Instagram. O sistema funciona com vários atendentes no mesmo número?',
         sentAt: now.subtract(Duration(minutes: 12)),
         fromAgent: false,
       ),
@@ -66,6 +65,7 @@ class _ConversationDetailPageState extends State<ConversationDetailPage> {
   void dispose() {
     _messageController.dispose();
     _searchController.dispose();
+    _messagesScrollController.dispose();
     super.dispose();
   }
 
@@ -82,6 +82,15 @@ class _ConversationDetailPageState extends State<ConversationDetailPage> {
         ),
       );
       _messageController.clear();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_messagesScrollController.hasClients) {
+        _messagesScrollController.animateTo(
+          _messagesScrollController.position.maxScrollExtent,
+          duration: Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
     });
   }
 
@@ -134,8 +143,6 @@ class _ConversationDetailPageState extends State<ConversationDetailPage> {
                 searchController: _searchController,
                 onSearchChanged: (value) =>
                     setState(() => _searchQuery = value),
-                isFavorite: _isFavorite,
-                onFavorite: () => setState(() => _isFavorite = !_isFavorite),
               ),
               Expanded(
                 child: Container(
@@ -154,30 +161,25 @@ class _ConversationDetailPageState extends State<ConversationDetailPage> {
                                 ),
                               )
                             : ListView.builder(
-                                reverse: true,
-                                padding: EdgeInsets.fromLTRB(
-                                  14,
-                                  14,
-                                  14,
-                                  10,
-                                ),
+                                controller: _messagesScrollController,
+                                padding: EdgeInsets.fromLTRB(14, 14, 14, 12),
                                 itemCount:
                                     visibleMessages.length +
                                     (showTodayDivider ? 1 : 0),
                                 itemBuilder: (context, index) {
-                                  if (showTodayDivider &&
-                                      index == visibleMessages.length) {
+                                  if (showTodayDivider && index == 0) {
                                     return Padding(
-                                      padding: EdgeInsets.only(bottom: 14),
+                                      padding: EdgeInsets.only(bottom: 16),
                                       child: Center(
                                         child: AppConversationDateDivider(),
                                       ),
                                     );
                                   }
-                                  final message = visibleMessages[
-                                      visibleMessages.length - index - 1];
+                                  final message =
+                                      visibleMessages[index -
+                                          (showTodayDivider ? 1 : 0)];
                                   return Padding(
-                                    padding: EdgeInsets.only(bottom: 10),
+                                    padding: EdgeInsets.only(bottom: 12),
                                     child: ConversationMessageBubble(
                                       message: message,
                                     ),
@@ -203,4 +205,3 @@ class _ConversationDetailPageState extends State<ConversationDetailPage> {
     );
   }
 }
-

@@ -15,13 +15,13 @@ class ConversationComposer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.whiteText,
-      padding: EdgeInsets.fromLTRB(12, 8, 12, 8),
+      padding: EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(
         children: [
           Expanded(
             child: Container(
-              height: 40,
-              padding: EdgeInsets.only(left: 11, right: 6),
+              height: 48,
+              padding: EdgeInsets.only(left: 13, right: 9),
               decoration: BoxDecoration(
                 color: AppColors.inputBackground,
                 border: Border.all(color: AppColors.inputBorder),
@@ -39,21 +39,21 @@ class ConversationComposer extends StatelessWidget {
                         hintText: 'Digite algo ou / para respostas rápidas',
                         hintStyle: TextStyle(
                           color: AppColors.mutedText,
-                          fontSize: 10,
+                          fontSize: 12,
                         ),
                         border: InputBorder.none,
                         isDense: true,
                       ),
                       style: TextStyle(
                         color: AppColors.darkPurple,
-                        fontSize: 11,
+                        fontSize: 14,
                       ),
                     ),
                   ),
                   Icon(
                     Icons.sentiment_satisfied_alt_outlined,
                     color: AppColors.mutedText,
-                    size: 16,
+                    size: 20,
                   ),
                 ],
               ),
@@ -61,23 +61,20 @@ class ConversationComposer extends StatelessWidget {
           ),
           SizedBox(width: 7),
           SizedBox(
-            height: 40,
+            height: 48,
             child: ElevatedButton.icon(
               onPressed: onSend,
-              icon: Icon(Icons.send, size: 14),
+              icon: Icon(Icons.send, size: 17),
               label: Text('Enviar'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.violet,
                 foregroundColor: AppColors.whiteText,
                 elevation: 0,
-                padding: EdgeInsets.symmetric(horizontal: 12),
+                padding: EdgeInsets.symmetric(horizontal: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                textStyle: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
+                textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ),

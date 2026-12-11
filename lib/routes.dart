@@ -19,7 +19,12 @@ class AppRoutes {
       child: ConversationsPage(),
     ),
     ContactsPage.route: (context) => ContactsPage(),
-    DashboardPage.route: (context) => DashboardPage(),
+    DashboardPage.route: (context) => ChangeNotifierProvider(
+      create: (context) => ConversationsController(
+        service: ConversationsService(dio: context.read<Dio>()),
+      )..loadSessions(),
+      child: DashboardPage(),
+    ),
     AccountPage.route: (context) => AccountPage(),
     LoginPage.route: (context) => LoginPage(),
     SignPage.route: (context) => SignPage(),
