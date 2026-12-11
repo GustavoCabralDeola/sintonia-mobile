@@ -27,40 +27,67 @@ class NpsSummary {
 
   factory NpsSummary.fromApi(Map<String, dynamic> json) {
     final summary = json['summary'];
-    final values = json['distribution'];
-    if (summary is! Map || values is! List || values.length != 11) {
-      throw const FormatException('Resumo de NPS inválido.');
-    }
-    final answered = summary['answered'];
-    final nps = summary['nps'];
-    final average = summary['averageScore'];
-    if (answered is! num || answered < 0 || answered != answered.toInt()) {
-      throw const FormatException('Total de respostas NPS inválido.');
-    }
-    if (nps != null && nps is! num) {
-      throw const FormatException('NPS inválido.');
-    }
-    if (average != null && average is! num) {
-      throw const FormatException('Média de notas NPS inválida.');
-    }
+    final source = summary is Map<String, dynamic>
+        ? summary
+        : summary is Map
+        ? summary.map((key, value) => MapEntry(key.toString(), value))
+        : json;
+    final rawDistribution = json['distribution'] ?? source['distribution'];
     final distribution = <int>[];
-    for (final value in values) {
-      if (value is! num || value < 0 || value != value.toInt()) {
+
+    if (rawDistribution is List) {
+      if (rawDistribution.length != 11) {
         throw const FormatException('Distribuição de notas NPS inválida.');
       }
-      distribution.add(value.toInt());
+      for (final value in rawDistribution) {
+        if (value is! num || value < 0 || value != value.toInt()) {
+          throw const FormatException('Distribuição de notas NPS inválida.');
+        }
+        distribution.add(value.toInt());
+      }
+    } else if (rawDistribution is Map) {
+      for (var score = 0; score <= 10; score++) {
+        final value =
+            rawDistribution[score.toString()] ?? rawDistribution[score];
+        if (value is! num || value < 0 || value != value.toInt()) {
+          throw const FormatException('Distribuição de notas NPS inválida.');
+        }
+        distribution.add(value.toInt());
+      }
+    } else {
+      throw const FormatException('Resumo de NPS inválido.');
     }
-    if (distribution.fold<int>(0, (total, value) => total + value) !=
-        answered.toInt()) {
-      throw const FormatException(
-        'Total e distribuição de notas NPS não correspondem.',
-      );
+
+    final rawAnswered =
+        source['answered'] ??
+        source['total'] ??
+        source['responses'] ??
+        source['count'];
+    final rawNps = source['nps'] ?? source['npsScore'] ?? source['score'];
+    final rawAverage =
+        source['averageScore'] ?? source['average'] ?? source['mean'];
+    final calculatedAnswered = distribution.fold<int>(
+      0,
+      (total, value) => total + value,
+    );
+    final answered =
+        rawAnswered is num &&
+            rawAnswered >= 0 &&
+            rawAnswered == rawAnswered.toInt()
+        ? rawAnswered.toInt()
+        : calculatedAnswered;
+
+    if (rawNps != null && rawNps is! num) {
+      throw const FormatException('NPS inválido.');
+    }
+    if (rawAverage != null && rawAverage is! num) {
+      throw const FormatException('Média de notas NPS inválida.');
     }
     return NpsSummary(
       answered: answered.toInt(),
       distribution: distribution,
-      nps: nps is num ? nps.toDouble() : null,
-      averageScore: average is num ? average.toDouble() : null,
+      nps: rawNps is num ? rawNps.toDouble() : null,
+      averageScore: rawAverage is num ? rawAverage.toDouble() : null,
     );
   }
 }

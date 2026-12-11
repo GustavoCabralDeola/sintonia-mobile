@@ -261,7 +261,7 @@ class DashboardPage extends StatelessWidget {
                                           ),
                                         ),
                                         SizedBox(height: 14),
-                                        DashboardFeedbackSummary(),
+                                        const DashboardFeedbackSummary(),
                                       ],
                                     ),
                                   ),
