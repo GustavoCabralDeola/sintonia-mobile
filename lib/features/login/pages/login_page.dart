@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sintonia_mobile/core/api/api_client.dart';
 import 'package:sintonia_mobile/features/conversations/pages/conversations_page.dart';
 import 'package:sintonia_mobile/features/login/controllers/login_controller.dart';
-import 'package:sintonia_mobile/features/login/pages/sign_page.dart';
 import 'package:sintonia_mobile/shared/widgets/app_colors.dart';
 import 'package:sintonia_mobile/shared/widgets/app_elevated_button.dart';
 import 'package:sintonia_mobile/shared/widgets/app_field_label.dart';
@@ -11,7 +11,7 @@ import 'package:sintonia_mobile/shared/widgets/app_text_form_field.dart';
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
-  static String route = '/login';
+  static String route = loginRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -173,31 +173,25 @@ class LoginPage extends StatelessWidget {
                                                   },
                                           ),
 
-                                          SizedBox(height: 50),
-                                          SizedBox(
-                                            width: double.infinity,
-                                            child: InkWell(
-                                              onTap: () => Navigator.of(context)
-                                                  .pushNamed(SignPage.route),
-                                              child: RichText(
-                                                textAlign: TextAlign.center,
-                                                text: TextSpan(
-                                                  text: 'Ainda não possui uma conta? ',
-                                                  style: TextStyle(
-                                                    color: AppColors.mutedText,
-                                                    fontSize: 14,
-                                                  ),
-                                                  children: [
-                                                    TextSpan(
-                                                      text: 'Clique aqui',
-                                                      style: TextStyle(
-                                                        color: AppColors.violet,
-                                                        fontSize: 14,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
+                                          if (loginController.errorMessage
+                                              case final message?) ...[
+                                            SizedBox(height: 16),
+                                            Text(
+                                              message,
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: Color(0xFFB32D44),
+                                                fontSize: 13,
                                               ),
+                                            ),
+                                          ],
+                                          SizedBox(height: 30),
+                                          Text(
+                                            'O acesso é criado na Administração do SintonIA, em Configurações → Atendente do app.',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: AppColors.mutedText,
+                                              fontSize: 12,
                                             ),
                                           ),
                                         ],

@@ -1,35 +1,24 @@
+import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sintonia_mobile/core/api/api_client.dart';
+import 'package:sintonia_mobile/core/auth/auth_session.dart';
 import 'package:sintonia_mobile/features/login/models/user.dart';
 import 'package:sintonia_mobile/features/login/services/login_service.dart';
 
 class LoginController extends ChangeNotifier {
-  LoginController({required this.loginService});
+  LoginController({required this.loginService, required this.session});
 
   final LoginService loginService;
+  final AuthSession session;
   AuthResponse? authResponse;
-
-  String _email = '';
-  String _password = '';
+  String? errorMessage;
 
   final formKey = GlobalKey<FormState>();
-
-  String get email => _email;
-  String get password => _password;
 
   TextEditingController emailController = TextEditingController();
   TextEditingController senhaController = TextEditingController();
 
   bool isLoading = false;
-
-  void setEmail(String value) {
-    _email = value;
-    notifyListeners();
-  }
-
-  void setPassword(String value) {
-    _password = value;
-    notifyListeners();
-  }
 
   void changeIsLoading(bool value) {
     isLoading = value;
@@ -45,37 +34,40 @@ class LoginController extends ChangeNotifier {
     return null;
   }
 
+  // A senha é definida na Administração → Configurações → Atendente do app.
   String? validatePassword(String? value) {
-    final password = value?.trim() ?? '';
+    final password = value ?? '';
     if (password.isEmpty) return 'Informe sua senha';
-    if (!RegExp(r'^(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).+$')
-        .hasMatch(password)) {
-      return 'Senha inválida';
-    }
+    if (password.length < 12) return 'A senha tem pelo menos 12 caracteres';
     return null;
   }
 
   Future<void> handleLogin() async {
     if (!(formKey.currentState?.validate() ?? false)) return;
 
+    authResponse = null;
+    errorMessage = null;
     changeIsLoading(true);
     try {
-      await login();
-      emailController.clear();
-      senhaController.clear();
-    } finally {
-      changeIsLoading(false);
-    }
-    return;
-  }
-
-  Future<void> login() async {
-    if (validateEmail(emailController.text) == null &&
-        validatePassword(senhaController.text) == null) {
-      authResponse = await loginService.login(
-        email: emailController.text,
+      final response = await loginService.login(
+        email: emailController.text.trim(),
         password: senhaController.text,
       );
+      session.start(
+        token: response.accessToken,
+        agentId: response.agentId,
+        expiresAt: response.expiresAt,
+      );
+      authResponse = response;
+      senhaController.clear();
+    } on DioException catch (error) {
+      errorMessage = error.response?.statusCode == 401
+          ? 'E-mail ou senha incorretos.'
+          : describeApiError(error, 'Não foi possível entrar agora.');
+    } on FormatException catch (error) {
+      errorMessage = error.message;
+    } finally {
+      changeIsLoading(false);
     }
   }
 }
