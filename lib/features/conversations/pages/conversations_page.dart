@@ -1,18 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sintonia_mobile/core/routes/app_route_paths.dart';
 import 'package:sintonia_mobile/features/conversations/controllers/conversations_controller.dart';
+import 'package:sintonia_mobile/features/conversations/pages/conversation_detail_page.dart';
 import 'package:sintonia_mobile/features/conversations/models/conversation_session.dart';
 import 'package:sintonia_mobile/shared/widgets/app_colors.dart';
 
-import '../../../shared/conversations/widgets/app_conversation_brand_mark.dart';
 import '../../../shared/conversations/widgets/app_conversation_list.dart';
 import '../../../shared/conversations/widgets/app_conversation_status_chip.dart';
 import '../../../shared/conversations/widgets/app_conversations_navigation_bar.dart';
+import '../../../shared/conversations/widgets/app_conversations_page_header.dart';
 
 class ConversationsPage extends StatelessWidget {
   ConversationsPage({super.key});
 
-  static String route = '/conversations';
+  static String route = AppRoutePaths.conversations;
 
   @override
   Widget build(BuildContext context) {
@@ -26,73 +28,9 @@ class ConversationsPage extends StatelessWidget {
               style: TextStyle(fontFamily: 'Inter'),
               child: Column(
                 children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(20, 16, 18, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            AppConversationBrandMark(),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text.rich(
-                                TextSpan(
-                                  text: 'Sinton',
-                                  style: TextStyle(
-                                    color: AppColors.whiteText,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 20,
-                                    fontVariations: [
-                                      FontVariation('wght', 700),
-                                    ],
-                                  ),
-                                  children: [
-                                    TextSpan(
-                                      text: 'IA',
-                                      style: TextStyle(
-                                        color: AppColors.sintoniaGreen,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              Icons.notifications_none,
-                              color: AppColors.whiteText,
-                              size: 25,
-                            ),
-                            SizedBox(width: 20),
-                            Icon(
-                              Icons.more_vert,
-                              color: AppColors.whiteText,
-                              size: 25,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 16),
-                        Text(
-                          'P A I N E L  D O  A T E N D E N T E',
-                          style: TextStyle(
-                            color: AppColors.lightPurple,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          'Conversas',
-                          style: TextStyle(
-                            color: AppColors.whiteText,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
-                            fontVariations: [FontVariation('wght', 700)],
-                          ),
-                        ),
-                      ],
-                    ),
+                  AppConversationsPageHeader(
+                    title: 'Conversas',
+                    bottomPadding: 20,
                   ),
                   Expanded(
                     child: Container(
@@ -110,88 +48,175 @@ class ConversationsPage extends StatelessWidget {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Container(
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.violet,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.chat_bubble_outline,
-                                          color: AppColors.whiteText,
-                                          size: 18,
-                                        ),
-                                        SizedBox(width: 7),
-                                        Text(
-                                          'Conversas',
-                                          style: TextStyle(
-                                            color: AppColors.whiteText,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
+                                  child: InkWell(
+                                    key: Key('conversations-tab'),
+                                    onTap: () =>
+                                        controller.selectHumanSupport(false),
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: Container(
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        color: controller
+                                                .isHumanSupportSelected
+                                            ? Color(0xFFF3F1F6)
+                                            : AppColors.violet,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.chat_bubble_outline,
+                                            color: controller
+                                                    .isHumanSupportSelected
+                                                ? AppColors.darkPurple
+                                                : AppColors.whiteText,
+                                            size: 18,
                                           ),
-                                        ),
-                                        SizedBox(width: 7),
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 5,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.whiteText
-                                                .withValues(alpha: 0.2),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            controller.sessions.length
-                                                .toString(),
+                                          SizedBox(width: 7),
+                                          Text(
+                                            'Conversas',
                                             style: TextStyle(
-                                              color: AppColors.whiteText,
-                                              fontSize: 10,
+                                              color: controller
+                                                      .isHumanSupportSelected
+                                                  ? AppColors.darkPurple
+                                                  : AppColors.whiteText,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                          SizedBox(width: 7),
+                                          Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 5,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: controller
+                                                      .isHumanSupportSelected
+                                                  ? AppColors.violet.withValues(
+                                                      alpha: 0.12,
+                                                    )
+                                                  : AppColors.whiteText
+                                                      .withValues(alpha: 0.2),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              controller.sessions.length
+                                                  .toString(),
+                                              style: TextStyle(
+                                                color: controller
+                                                        .isHumanSupportSelected
+                                                    ? AppColors.violet
+                                                    : AppColors.whiteText,
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                                 SizedBox(width: 9),
                                 Expanded(
-                                  child: Container(
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: Color(0xFFF3F1F6),
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.headset_mic_outlined,
-                                          color: AppColors.darkPurple,
-                                          size: 18,
-                                        ),
-                                        SizedBox(width: 7),
-                                        Flexible(
-                                          child: Text(
-                                            'Suporte Técnico Humano',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: AppColors.darkPurple,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w500,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      InkWell(
+                                        key: Key('human-support-tab'),
+                                        onTap:
+                                            controller.canOpenHumanSupport
+                                            ? () => controller
+                                                  .selectHumanSupport(true)
+                                            : null,
+                                        borderRadius: BorderRadius.circular(14),
+                                        child: Container(
+                                          height: 42,
+                                          decoration: BoxDecoration(
+                                            color: controller
+                                                    .isHumanSupportSelected
+                                                ? AppColors.violet
+                                                : Color(0xFFF3F1F6),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
                                             ),
                                           ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.headset_mic_outlined,
+                                                color: controller
+                                                        .isHumanSupportSelected
+                                                    ? AppColors.whiteText
+                                                    : controller
+                                                          .canOpenHumanSupport
+                                                    ? AppColors.darkPurple
+                                                    : AppColors.mutedText,
+                                                size: 18,
+                                              ),
+                                              SizedBox(width: 7),
+                                              Flexible(
+                                                child: Text(
+                                                  'Suporte Técnico Humano',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: controller
+                                                            .isHumanSupportSelected
+                                                        ? AppColors.whiteText
+                                                        : controller
+                                                              .canOpenHumanSupport
+                                                        ? AppColors.darkPurple
+                                                        : AppColors.mutedText,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      if (controller.transferredCount > 0)
+                                        Positioned(
+                                          top: -6,
+                                          right: 6,
+                                          child: Container(
+                                              key: Key(
+                                                'transferred-count-badge',
+                                              ),
+                                              width: 20,
+                                              height: 20,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: Color(0xFFE44856),
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: AppColors.whiteText,
+                                                  width: 2,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                controller.transferredCount > 99
+                                                    ? '99+'
+                                                    : controller
+                                                          .transferredCount
+                                                          .toString(),
+                                                style: TextStyle(
+                                                  color: AppColors.whiteText,
+                                                  fontSize: 9,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -264,17 +289,18 @@ class ConversationsPage extends StatelessWidget {
                                 ),
                                 SizedBox(width: 8),
                                 AppConversationStatusChip(
-                                  label: 'Não resolvidas',
+                                  key: Key('status-transferred'),
+                                  label: 'Transferido',
                                   count: controller.countFor(
-                                    ConversationStatus.unresolved,
+                                    ConversationStatus.transferred,
                                   ),
-                                  color: Color(0xFF6550A5),
+                                  color: Color(0xFF6845DB),
                                   background: Color(0xFFEDE8FA),
                                   selected:
                                       controller.selectedStatus ==
-                                      ConversationStatus.unresolved,
+                                      ConversationStatus.transferred,
                                   onTap: () => controller.selectStatus(
-                                    ConversationStatus.unresolved,
+                                    ConversationStatus.transferred,
                                   ),
                                 ),
                                 SizedBox(width: 8),
@@ -292,86 +318,60 @@ class ConversationsPage extends StatelessWidget {
                                     ConversationStatus.expired,
                                   ),
                                 ),
+                                SizedBox(width: 8),
+                                AppConversationStatusChip(
+                                  key: Key('status-closed'),
+                                  label: 'Encerradas',
+                                  count: controller.countFor(
+                                    ConversationStatus.resolved,
+                                  ),
+                                  color: Color(0xFF19765F),
+                                  background: Color(0xFFE0F3EC),
+                                  selected:
+                                      controller.selectedStatus ==
+                                      ConversationStatus.resolved,
+                                  onTap: () => controller.selectStatus(
+                                    ConversationStatus.resolved,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(18, 13, 14, 11),
-                            child: Row(
-                              children: [
-                                Text(
-                                  'Atendente',
-                                  style: TextStyle(
+                          if (controller.isUsingDemoData)
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(18, 0, 18, 8),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline,
+                                    size: 14,
                                     color: AppColors.mutedText,
-                                    fontSize: 12,
                                   ),
-                                ),
-                                SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    'Todos os atendentes',
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'Conversas de demonstração',
                                     style: TextStyle(
-                                      color: AppColors.darkPurple,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.mutedText,
+                                      fontSize: 10,
                                     ),
                                   ),
-                                ),
-                                Icon(
-                                  Icons.unfold_more,
-                                  color: AppColors.mutedText,
-                                  size: 19,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.archive_outlined,
-                                  color: AppColors.mutedText,
-                                  size: 18,
-                                ),
-                                SizedBox(width: 7),
-                                Text(
-                                  'Arquivadas',
-                                  style: TextStyle(
-                                    color: AppColors.mutedText,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                Spacer(),
-                                Icon(
-                                  Icons.check_circle_outline,
-                                  color: AppColors.mutedText,
-                                  size: 18,
-                                ),
-                                SizedBox(width: 7),
-                                Text(
-                                  'Encerradas',
-                                  style: TextStyle(
-                                    color: AppColors.mutedText,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  controller
-                                      .countFor(ConversationStatus.resolved)
-                                      .toString(),
-                                  style: TextStyle(
-                                    color: Color(0xFF19765F),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                           Expanded(
-                            child: AppConversationList(controller: controller),
+                            child: AppConversationList(
+                              controller: controller,
+                              onSessionTap: (session) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (context) =>
+                                        ConversationDetailPage(
+                                          session: session,
+                                        ),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                           AppConversationsNavigationBar(
                             bottomInset: MediaQuery.viewPaddingOf(context)

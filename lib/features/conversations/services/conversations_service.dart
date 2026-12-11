@@ -6,8 +6,8 @@ class ConversationsService {
 
   final Dio dio;
 
-  // Cole aqui a URL completa do endpoint GET que lista as sessões.
-  static const String endpoint = '';
+  // Preencher quando o backend fornecer a URL do endpoint de conversas.
+  static final String endpoint = '';
 
   bool get isConfigured => endpoint.trim().isNotEmpty;
 
@@ -25,7 +25,7 @@ class ConversationsService {
         : null;
 
     if (sessionsData is! List) {
-      throw const FormatException(
+      throw FormatException(
         'A resposta deve ser uma lista ou conter uma lista em "data".',
       );
     }
@@ -33,7 +33,7 @@ class ConversationsService {
     return sessionsData
         .map((item) {
           if (item is! Map<String, dynamic>) {
-            throw const FormatException('Cada sessão deve ser um objeto JSON.');
+            throw FormatException('Cada sessão deve ser um objeto JSON.');
           }
           return ConversationSession.fromJson(item);
         })

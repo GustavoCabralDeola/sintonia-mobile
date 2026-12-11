@@ -1,5 +1,5 @@
 class ConversationSession {
-  const ConversationSession({
+  ConversationSession({
     required this.sessionId,
     required this.customerName,
     required this.lastMessage,
@@ -7,6 +7,7 @@ class ConversationSession {
     required this.status,
     required this.unreadCount,
     this.team,
+    this.protocol,
   });
 
   final String sessionId;
@@ -16,6 +17,7 @@ class ConversationSession {
   final ConversationStatus status;
   final int unreadCount;
   final String? team;
+  final String? protocol;
 
   String get initials {
     final names = customerName.trim().split(RegExp(r'\s+'));
@@ -47,18 +49,18 @@ class ConversationSession {
     final teamValue = json['team'] ?? json['department'];
 
     if (id == null || name is! String || name.isEmpty || message is! String) {
-      throw const FormatException(
+      throw FormatException(
         'Sessão deve incluir sessionId, customerName e lastMessage.',
       );
     }
     if (timestamp is! String) {
-      throw const FormatException('Sessão deve incluir updatedAt em ISO-8601.');
+      throw FormatException('Sessão deve incluir updatedAt em ISO-8601.');
     }
     if (unread is! num) {
-      throw const FormatException('unreadCount deve ser um número.');
+      throw FormatException('unreadCount deve ser um número.');
     }
     if (teamValue != null && teamValue is! String) {
-      throw const FormatException('team deve ser um texto.');
+      throw FormatException('team deve ser um texto.');
     }
 
     return ConversationSession(
@@ -75,6 +77,7 @@ class ConversationSession {
 
 enum ConversationStatus {
   queue,
+  transferred,
   unresolved,
   resolved,
   expired;
@@ -83,6 +86,8 @@ enum ConversationStatus {
     switch (this) {
       case ConversationStatus.queue:
         return 'Na fila';
+      case ConversationStatus.transferred:
+        return 'Transferido';
       case ConversationStatus.unresolved:
         return 'Não resolvida';
       case ConversationStatus.resolved:
@@ -98,6 +103,11 @@ enum ConversationStatus {
       case 'na fila':
       case 'na_fila':
         return ConversationStatus.queue;
+      case 'transferred':
+      case 'transferido':
+      case 'transferida':
+      case 'transferred_to_human':
+        return ConversationStatus.transferred;
       case 'unresolved':
       case 'não resolvida':
       case 'nao_resolvida':
