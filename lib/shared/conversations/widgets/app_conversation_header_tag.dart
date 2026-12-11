@@ -14,7 +14,7 @@ class AppConversationHeaderTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: Color(0xFF322A49),
         borderRadius: BorderRadius.circular(8),
@@ -22,11 +22,11 @@ class AppConversationHeaderTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppColors.lightPurple, size: 10),
-          SizedBox(width: 4),
+          Icon(icon, color: AppColors.lightPurple, size: 13),
+          SizedBox(width: 5),
           Text(
             label,
-            style: TextStyle(color: AppColors.whiteText, fontSize: 9),
+            style: TextStyle(color: AppColors.whiteText, fontSize: 11),
           ),
         ],
       ),

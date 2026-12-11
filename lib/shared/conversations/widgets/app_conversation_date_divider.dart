@@ -9,14 +9,14 @@ class AppConversationDateDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.whiteText,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
-        style: TextStyle(color: AppColors.mutedText, fontSize: 9),
+        style: TextStyle(color: AppColors.mutedText, fontSize: 11),
       ),
     );
   }

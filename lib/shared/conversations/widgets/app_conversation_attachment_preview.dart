@@ -10,12 +10,12 @@ class AppConversationAttachmentPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: MediaQuery.sizeOf(context).width * 0.62,
+      width: MediaQuery.sizeOf(context).width * 0.66,
       child: Row(
         children: [
           Container(
-            width: 31,
-            height: 34,
+            width: 38,
+            height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.violet,
@@ -25,12 +25,12 @@ class AppConversationAttachmentPreview extends StatelessWidget {
               'PDF',
               style: TextStyle(
                 color: AppColors.whiteText,
-                fontSize: 8,
+                fontSize: 9,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          SizedBox(width: 8),
+          SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,27 +41,20 @@ class AppConversationAttachmentPreview extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.darkPurple,
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(height: 3),
+                SizedBox(height: 4),
                 Text(
                   message.attachmentDetails ?? '',
-                  style: TextStyle(
-                    color: AppColors.mutedText,
-                    fontSize: 8,
-                  ),
+                  style: TextStyle(color: AppColors.mutedText, fontSize: 10),
                 ),
               ],
             ),
           ),
-          SizedBox(width: 7),
-          Icon(
-            Icons.download_outlined,
-            color: AppColors.violet,
-            size: 16,
-          ),
+          SizedBox(width: 9),
+          Icon(Icons.download_outlined, color: AppColors.violet, size: 19),
         ],
       ),
     );
