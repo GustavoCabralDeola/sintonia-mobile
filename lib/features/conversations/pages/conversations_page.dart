@@ -188,12 +188,14 @@ class ConversationsPage extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      if (controller.transferredCount > 0)
+                                      if (controller.humanSupportCount > 0)
                                         Positioned(
                                           top: -6,
                                           right: 6,
                                           child: Container(
-                                            key: Key('transferred-count-badge'),
+                                            key: Key(
+                                              'human-support-count-badge',
+                                            ),
                                             width: 20,
                                             height: 20,
                                             alignment: Alignment.center,
@@ -206,9 +208,9 @@ class ConversationsPage extends StatelessWidget {
                                               ),
                                             ),
                                             child: Text(
-                                              controller.transferredCount > 99
+                                              controller.humanSupportCount > 99
                                                   ? '99+'
-                                                  : controller.transferredCount
+                                                  : controller.humanSupportCount
                                                         .toString(),
                                               style: TextStyle(
                                                 color: AppColors.whiteText,

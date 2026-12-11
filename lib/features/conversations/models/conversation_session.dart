@@ -94,10 +94,22 @@ class ConversationSession {
     final sentiment = triage is Map ? triage['sentiment'] : null;
     final urgency = triage is Map ? triage['urgency'] : null;
     final queue = json['queue'];
+    final contactId = _digits(json['contactId']);
+    var customerName = names[contactId];
+    if (customerName == null &&
+        contactId.startsWith('55') &&
+        contactId.length == 13) {
+      customerName =
+          names['55${contactId.substring(2, 4)}${contactId.substring(5)}'];
+    } else if (customerName == null &&
+        contactId.startsWith('55') &&
+        contactId.length == 12) {
+      customerName =
+          names['55${contactId.substring(2, 4)}9${contactId.substring(4)}'];
+    }
     return ConversationSession(
       sessionId: id,
-      customerName:
-          names[_digits(json['contactId'])] ?? formatContact(json['contactId']),
+      customerName: customerName ?? formatContact(json['contactId']),
       lastMessage: summary is String && summary.trim().isNotEmpty
           ? summary
           : 'Sem resumo da triagem.',

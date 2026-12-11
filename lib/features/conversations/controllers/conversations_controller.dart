@@ -21,11 +21,11 @@ class ConversationsController extends ChangeNotifier {
   bool isUsingDemoData = false;
   bool isHumanSupportSelected = false;
 
-  int get transferredCount => countFor(ConversationStatus.transferred);
+  int get humanSupportCount => countFor(ConversationStatus.queue);
   int get allExceptResolvedCount =>
       countFor(null) - countFor(ConversationStatus.resolved);
 
-  bool get canOpenHumanSupport => transferredCount > 0;
+  bool get canOpenHumanSupport => humanSupportCount > 0;
 
   int countFor(ConversationStatus? status) {
     if (status == null) return sessions.length;
@@ -35,7 +35,7 @@ class ConversationsController extends ChangeNotifier {
   List<ConversationSession> get visibleSessions {
     final query = searchQuery.trim().toLowerCase();
     final statusFilter = isHumanSupportSelected
-        ? ConversationStatus.transferred
+        ? ConversationStatus.queue
         : selectedStatus;
     final visible = sessions.where((session) {
       final matchesStatus = statusFilter == null
@@ -59,7 +59,7 @@ class ConversationsController extends ChangeNotifier {
 
   void selectStatus(ConversationStatus? status) {
     selectedStatus = status;
-    if (status != ConversationStatus.transferred) {
+    if (status != ConversationStatus.queue) {
       isHumanSupportSelected = false;
     }
     notifyListeners();
@@ -119,7 +119,7 @@ class ConversationsController extends ChangeNotifier {
   Future<void> _loadContactNames() async {
     try {
       contactNames = ContactsService.namesByPhone(
-        await ContactsService(dio: service.dio).fetch(),
+        await ContactsService.mock().fetch(),
       );
     } on DioException {
       // Sem a agenda, a lista mostra os números.
