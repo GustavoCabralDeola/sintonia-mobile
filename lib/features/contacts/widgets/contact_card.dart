@@ -3,10 +3,18 @@ import 'package:sintonia_mobile/features/contacts/models/contact.dart';
 import 'package:sintonia_mobile/shared/widgets/app_colors.dart';
 
 class ContactCard extends StatelessWidget {
-  ContactCard({required this.contact, required this.colorIndex, super.key});
+  ContactCard({
+    required this.contact,
+    required this.colorIndex,
+    this.onDelete,
+    super.key,
+  });
 
   final Contact contact;
   final int colorIndex;
+
+  /// Toque longo no card: excluir o contato.
+  final VoidCallback? onDelete;
 
   static final _avatarColors = [
     (Color(0xFFEAE5F8), Color(0xFF6950B5)),
@@ -19,7 +27,9 @@ class ContactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = _avatarColors[colorIndex % _avatarColors.length];
-    return Container(
+    return GestureDetector(
+      onLongPress: onDelete,
+      child: Container(
       padding: EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: AppColors.inputBackground,
@@ -62,7 +72,9 @@ class ContactCard extends StatelessWidget {
                 ),
                 SizedBox(height: 3),
                 Text(
-                  contact.email,
+                  contact.phone == null
+                      ? contact.email
+                      : '${contact.email} · +${contact.phone}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -89,6 +101,7 @@ class ContactCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

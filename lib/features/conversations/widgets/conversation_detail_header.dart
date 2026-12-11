@@ -83,35 +83,37 @@ class ConversationDetailHeader extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                flex: 7,
+                flex: session.isClosed ? 1 : 7,
                 child: ConversationSearchField(
                   controller: searchController,
                   onChanged: onSearchChanged,
                 ),
               ),
-              SizedBox(width: 6),
-              Expanded(
-                flex: 3,
-                child: ElevatedButton.icon(
-                  onPressed: onFinalize,
-                  icon: Icon(Icons.cancel_outlined, size: 17),
-                  label: Text('Finalizar'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.violet,
-                    foregroundColor: AppColors.whiteText,
-                    elevation: 0,
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    minimumSize: Size.fromHeight(38),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    textStyle: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+              if (!session.isClosed) ...[
+                SizedBox(width: 6),
+                Expanded(
+                  flex: 3,
+                  child: ElevatedButton.icon(
+                    onPressed: onFinalize,
+                    icon: Icon(Icons.cancel_outlined, size: 17),
+                    label: Text('Finalizar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.violet,
+                      foregroundColor: AppColors.whiteText,
+                      elevation: 0,
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: Size.fromHeight(38),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      textStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ],

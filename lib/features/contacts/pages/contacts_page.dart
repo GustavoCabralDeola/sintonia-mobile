@@ -1,4 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:sintonia_mobile/core/api/api_client.dart';
+import 'package:sintonia_mobile/features/contacts/services/contacts_service.dart';
 import 'package:sintonia_mobile/core/routes/app_route_paths.dart';
 import 'package:sintonia_mobile/features/contacts/models/contact.dart';
 import 'package:sintonia_mobile/features/contacts/widgets/contact_card.dart';
@@ -18,14 +22,74 @@ class ContactsPage extends StatefulWidget {
 }
 
 class ContactsPageState extends State<ContactsPage> {
-  final List<Contact> contactsList = [
-    Contact(name: 'Beatriz Lima', email: 'beatriz.lima@example.com'),
-    Contact(name: 'Camila Rocha', email: 'camila.rocha@example.com'),
-    Contact(name: 'Lucas Almeida', email: 'lucas.almeida@example.com'),
-    Contact(name: 'Mariana Costa', email: 'mariana.costa@example.com'),
-    Contact(name: 'Rafael Souza', email: 'rafael.souza@example.com'),
-  ];
+  late final ContactsService _service = ContactsService(
+    dio: context.read<Dio>(),
+  );
+  List<Contact> contactsList = [];
   String searchQuery = '';
+  String? errorMessage;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final contacts = await _service.fetch();
+      if (!mounted) return;
+      setState(() {
+        contactsList = contacts.toList();
+        errorMessage = null;
+        isLoading = false;
+      });
+    } on DioException catch (error) {
+      if (!mounted || error.response?.statusCode == 401) return;
+      setState(() {
+        isLoading = false;
+        errorMessage = describeApiError(
+          error,
+          'Não foi possível carregar os contatos.',
+        );
+      });
+    }
+  }
+
+  Future<void> _delete(Contact contact) async {
+    final id = contact.id;
+    if (id == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Excluir contato?'),
+        content: Text(contact.name),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _service.delete(id);
+      if (mounted) setState(() => contactsList.removeWhere((c) => c.id == id));
+    } on DioException catch (error) {
+      if (!mounted || error.response?.statusCode == 401) return;
+      _notify(describeApiError(error, 'Não foi possível excluir o contato.'));
+    }
+  }
+
+  void _notify(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
 
   List<Contact> get visibleContacts {
     final query = searchQuery.trim().toLowerCase();
@@ -33,7 +97,8 @@ class ContactsPageState extends State<ContactsPage> {
         .where(
           (contact) =>
               contact.name.toLowerCase().contains(query) ||
-              contact.email.toLowerCase().contains(query),
+              contact.email.toLowerCase().contains(query) ||
+              (contact.phone?.contains(query) ?? false),
         )
         .toList()
       ..sort((first, second) => first.name.compareTo(second.name));
@@ -44,8 +109,13 @@ class ContactsPageState extends State<ContactsPage> {
       context: context,
       builder: (context) => ContactFormDialog(),
     );
-    if (contact != null && mounted) {
-      setState(() => contactsList.add(contact));
+    if (contact == null || !mounted) return;
+    try {
+      final saved = await _service.create(contact);
+      if (mounted) setState(() => contactsList.add(saved));
+    } on DioException catch (error) {
+      if (!mounted || error.response?.statusCode == 401) return;
+      _notify(describeApiError(error, 'Não foi possível salvar o contato.'));
     }
   }
 
@@ -159,14 +229,19 @@ class ContactsPageState extends State<ContactsPage> {
                         ),
                       ),
                       Expanded(
-                        child: contacts.isEmpty
+                        child: isLoading
+                            ? Center(child: CircularProgressIndicator())
+                            : contacts.isEmpty
                             ? Center(
                                 child: Text(
-                                  'Nenhum contato encontrado',
+                                  errorMessage ?? 'Nenhum contato encontrado',
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(color: AppColors.mutedText),
                                 ),
                               )
-                            : ListView.separated(
+                            : RefreshIndicator(
+                                onRefresh: _load,
+                                child: ListView.separated(
                                 padding: EdgeInsets.fromLTRB(
                                   14,
                                   0,
@@ -179,7 +254,9 @@ class ContactsPageState extends State<ContactsPage> {
                                 itemBuilder: (context, index) => ContactCard(
                                   contact: contacts[index],
                                   colorIndex: index,
+                                  onDelete: () => _delete(contacts[index]),
                                 ),
+                              ),
                               ),
                       ),
                       AppConversationsNavigationBar(

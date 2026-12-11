@@ -56,8 +56,7 @@ class ConversationsPage extends StatelessWidget {
                                     child: Container(
                                       height: 42,
                                       decoration: BoxDecoration(
-                                        color: controller
-                                                .isHumanSupportSelected
+                                        color: controller.isHumanSupportSelected
                                             ? Color(0xFFF3F1F6)
                                             : AppColors.violet,
                                         borderRadius: BorderRadius.circular(14),
@@ -68,7 +67,8 @@ class ConversationsPage extends StatelessWidget {
                                         children: [
                                           Icon(
                                             Icons.chat_bubble_outline,
-                                            color: controller
+                                            color:
+                                                controller
                                                     .isHumanSupportSelected
                                                 ? AppColors.darkPurple
                                                 : AppColors.whiteText,
@@ -78,7 +78,8 @@ class ConversationsPage extends StatelessWidget {
                                           Text(
                                             'Conversas',
                                             style: TextStyle(
-                                              color: controller
+                                              color:
+                                                  controller
                                                       .isHumanSupportSelected
                                                   ? AppColors.darkPurple
                                                   : AppColors.whiteText,
@@ -93,13 +94,14 @@ class ConversationsPage extends StatelessWidget {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: controller
+                                              color:
+                                                  controller
                                                       .isHumanSupportSelected
                                                   ? AppColors.violet.withValues(
                                                       alpha: 0.12,
                                                     )
                                                   : AppColors.whiteText
-                                                      .withValues(alpha: 0.2),
+                                                        .withValues(alpha: 0.2),
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                             ),
@@ -107,7 +109,8 @@ class ConversationsPage extends StatelessWidget {
                                               controller.sessions.length
                                                   .toString(),
                                               style: TextStyle(
-                                                color: controller
+                                                color:
+                                                    controller
                                                         .isHumanSupportSelected
                                                     ? AppColors.violet
                                                     : AppColors.whiteText,
@@ -127,8 +130,7 @@ class ConversationsPage extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         key: Key('human-support-tab'),
-                                        onTap:
-                                            controller.canOpenHumanSupport
+                                        onTap: controller.canOpenHumanSupport
                                             ? () => controller
                                                   .selectHumanSupport(true)
                                             : null,
@@ -136,7 +138,8 @@ class ConversationsPage extends StatelessWidget {
                                         child: Container(
                                           height: 42,
                                           decoration: BoxDecoration(
-                                            color: controller
+                                            color:
+                                                controller
                                                     .isHumanSupportSelected
                                                 ? AppColors.violet
                                                 : Color(0xFFF3F1F6),
@@ -150,7 +153,8 @@ class ConversationsPage extends StatelessWidget {
                                             children: [
                                               Icon(
                                                 Icons.headset_mic_outlined,
-                                                color: controller
+                                                color:
+                                                    controller
                                                         .isHumanSupportSelected
                                                     ? AppColors.whiteText
                                                     : controller
@@ -167,7 +171,8 @@ class ConversationsPage extends StatelessWidget {
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
-                                                    color: controller
+                                                    color:
+                                                        controller
                                                             .isHumanSupportSelected
                                                         ? AppColors.whiteText
                                                         : controller
@@ -188,33 +193,30 @@ class ConversationsPage extends StatelessWidget {
                                           top: -6,
                                           right: 6,
                                           child: Container(
-                                              key: Key(
-                                                'transferred-count-badge',
-                                              ),
-                                              width: 20,
-                                              height: 20,
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: Color(0xFFE44856),
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: AppColors.whiteText,
-                                                  width: 2,
-                                                ),
-                                              ),
-                                              child: Text(
-                                                controller.transferredCount > 99
-                                                    ? '99+'
-                                                    : controller
-                                                          .transferredCount
-                                                          .toString(),
-                                                style: TextStyle(
-                                                  color: AppColors.whiteText,
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
+                                            key: Key('transferred-count-badge'),
+                                            width: 20,
+                                            height: 20,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: Color(0xFFE44856),
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: AppColors.whiteText,
+                                                width: 2,
                                               ),
                                             ),
+                                            child: Text(
+                                              controller.transferredCount > 99
+                                                  ? '99+'
+                                                  : controller.transferredCount
+                                                        .toString(),
+                                              style: TextStyle(
+                                                color: AppColors.whiteText,
+                                                fontSize: 9,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
                                         ),
                                     ],
                                   ),
@@ -266,7 +268,7 @@ class ConversationsPage extends StatelessWidget {
                               children: [
                                 AppConversationStatusChip(
                                   label: 'Todas',
-                                  count: controller.countFor(null),
+                                  count: controller.allExceptResolvedCount,
                                   color: AppColors.violet,
                                   background: Color(0xFFEAE2FF),
                                   selected: controller.selectedStatus == null,
@@ -285,22 +287,6 @@ class ConversationsPage extends StatelessWidget {
                                       ConversationStatus.queue,
                                   onTap: () => controller.selectStatus(
                                     ConversationStatus.queue,
-                                  ),
-                                ),
-                                SizedBox(width: 8),
-                                AppConversationStatusChip(
-                                  key: Key('status-transferred'),
-                                  label: 'Transferido',
-                                  count: controller.countFor(
-                                    ConversationStatus.transferred,
-                                  ),
-                                  color: Color(0xFF6845DB),
-                                  background: Color(0xFFEDE8FA),
-                                  selected:
-                                      controller.selectedStatus ==
-                                      ConversationStatus.transferred,
-                                  onTap: () => controller.selectStatus(
-                                    ConversationStatus.transferred,
                                   ),
                                 ),
                                 SizedBox(width: 8),
@@ -361,8 +347,8 @@ class ConversationsPage extends StatelessWidget {
                           Expanded(
                             child: AppConversationList(
                               controller: controller,
-                              onSessionTap: (session) {
-                                Navigator.of(context).push(
+                              onSessionTap: (session) async {
+                                await Navigator.of(context).push(
                                   MaterialPageRoute<void>(
                                     builder: (context) =>
                                         ConversationDetailPage(
@@ -370,6 +356,7 @@ class ConversationsPage extends StatelessWidget {
                                         ),
                                   ),
                                 );
+                                await controller.loadSessions(silent: true);
                               },
                             ),
                           ),

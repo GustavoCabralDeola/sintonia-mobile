@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sintonia_mobile/core/api/api_client.dart';
+import 'package:sintonia_mobile/core/realtime/realtime_client.dart';
+import 'package:sintonia_mobile/features/contacts/services/contacts_service.dart';
 import 'package:sintonia_mobile/features/conversations/models/conversation_session.dart';
 import 'package:sintonia_mobile/features/conversations/services/conversations_service.dart';
 
@@ -17,6 +22,8 @@ class ConversationsController extends ChangeNotifier {
   bool isHumanSupportSelected = false;
 
   int get transferredCount => countFor(ConversationStatus.transferred);
+  int get allExceptResolvedCount =>
+      countFor(null) - countFor(ConversationStatus.resolved);
 
   bool get canOpenHumanSupport => transferredCount > 0;
 
@@ -30,17 +37,24 @@ class ConversationsController extends ChangeNotifier {
     final statusFilter = isHumanSupportSelected
         ? ConversationStatus.transferred
         : selectedStatus;
-    return sessions
-        .where((session) {
-          final matchesStatus =
-              statusFilter == null || session.status == statusFilter;
-          final matchesQuery =
-              query.isEmpty ||
-              session.customerName.toLowerCase().contains(query) ||
-              session.lastMessage.toLowerCase().contains(query);
-          return matchesStatus && matchesQuery;
-        })
-        .toList(growable: false);
+    final visible = sessions.where((session) {
+      final matchesStatus = statusFilter == null
+          ? session.status != ConversationStatus.resolved
+          : session.status == statusFilter;
+      final matchesQuery =
+          query.isEmpty ||
+          session.customerName.toLowerCase().contains(query) ||
+          session.lastMessage.toLowerCase().contains(query);
+      return matchesStatus && matchesQuery;
+    }).toList();
+    visible.sort((a, b) {
+      final newestFirst = b.updatedAt.compareTo(a.updatedAt);
+      if (newestFirst != 0) return newestFirst;
+      return a.customerName.toLowerCase().compareTo(
+        b.customerName.toLowerCase(),
+      );
+    });
+    return visible.toList(growable: false);
   }
 
   void selectStatus(ConversationStatus? status) {
@@ -62,93 +76,80 @@ class ConversationsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> loadSessions() async {
-    if (!service.isConfigured) {
-      final now = DateTime.now();
-      sessions = [
-        ConversationSession(
-          sessionId: 'demo-mariana',
-          customerName: 'Mariana Alves',
-          lastMessage: 'Dá para fazer uma demonstração amanhã às 10h?',
-          updatedAt: now.subtract(Duration(minutes: 12)),
-          status: ConversationStatus.transferred,
-          unreadCount: 2,
-          team: 'Suporte Técnico Humano',
-          protocol: '#148203',
-        ),
-        ConversationSession(
-          sessionId: 'demo-lucas',
-          customerName: 'Lucas Ferreira',
-          lastMessage: 'Obrigado pelo retorno!',
-          updatedAt: now.subtract(Duration(minutes: 24)),
-          status: ConversationStatus.queue,
-          unreadCount: 1,
-          team: 'Suporte',
-          protocol: '#148204',
-        ),
-        ConversationSession(
-          sessionId: 'demo-camila',
-          customerName: 'Camila Rocha',
-          lastMessage: 'Consegui acessar, obrigada.',
-          updatedAt: now.subtract(Duration(minutes: 38)),
-          status: ConversationStatus.unresolved,
-          unreadCount: 0,
-          team: 'Comercial',
-          protocol: '#148205',
-        ),
-        ConversationSession(
-          sessionId: 'demo-rafael',
-          customerName: 'Rafael Souza',
-          lastMessage: 'Atendimento finalizado.',
-          updatedAt: now.subtract(Duration(hours: 2)),
-          status: ConversationStatus.resolved,
-          unreadCount: 0,
-          team: 'Financeiro',
-          protocol: '#148206',
-        ),
-        ConversationSession(
-          sessionId: 'demo-beatriz',
-          customerName: 'Beatriz Lima',
-          lastMessage: 'Pode me ajudar com essa solicitação?',
-          updatedAt: now.subtract(Duration(minutes: 50)),
-          status: ConversationStatus.expired,
-          unreadCount: 0,
-          team: 'Comercial',
-          protocol: '#148207',
-        ),
-        ConversationSession(
-          sessionId: 'demo-pedro',
-          customerName: 'Pedro Santos',
-          lastMessage: 'Preciso falar com uma pessoa do suporte.',
-          updatedAt: now.subtract(Duration(minutes: 8)),
-          status: ConversationStatus.transferred,
-          unreadCount: 1,
-          team: 'Suporte Técnico Humano',
-          protocol: '#148208',
-        ),
-      ];
-      isUsingDemoData = true;
+  Timer? _refresh;
+  Timer? _debounce;
+  StreamSubscription<PanelEvent>? _events;
+  RealtimeClient? _realtime;
+  bool _disposed = false;
+
+  /// Nome dos contatos cadastrados, por WhatsApp (dígitos).
+  Map<String, String> contactNames = const {};
+
+  /// Liga a lista ao WebSocket: cada evento de protocolo ou mensagem recarrega
+  /// a lista pela API; [PanelEvent.resync] (app voltou, socket reconectou)
+  /// também. Sem socket, recarrega a cada [fallback].
+  void listen(
+    RealtimeClient realtime, {
+    Duration fallback = const Duration(seconds: 30),
+  }) {
+    _realtime = realtime;
+    _events?.cancel();
+    _events = realtime.events.listen((event) {
+      _debounce?.cancel();
+      _debounce = Timer(
+        const Duration(milliseconds: 400),
+        () => loadSessions(silent: true),
+      );
+    });
+    _refresh?.cancel();
+    _refresh = Timer.periodic(fallback, (_) {
+      if (!(_realtime?.isConnected ?? false)) loadSessions(silent: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _refresh?.cancel();
+    _debounce?.cancel();
+    _events?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadContactNames() async {
+    try {
+      contactNames = ContactsService.namesByPhone(
+        await ContactsService(dio: service.dio).fetch(),
+      );
+    } on DioException {
+      // Sem a agenda, a lista mostra os números.
+    }
+  }
+
+  Future<void> loadSessions({bool silent = false}) async {
+    if (isLoading) return;
+    isUsingDemoData = false;
+    if (!silent) {
+      isLoading = true;
       errorMessage = null;
       notifyListeners();
-      return;
     }
 
-    isUsingDemoData = false;
-    isLoading = true;
-    errorMessage = null;
-    notifyListeners();
-
     try {
-      sessions = await service.fetchSessions();
+      await _loadContactNames();
+      sessions = await service.fetchSessions(names: contactNames);
+      errorMessage = null;
     } on DioException catch (error) {
-      errorMessage = error.message == null
-          ? 'Não foi possível carregar as conversas.'
-          : 'Não foi possível carregar as conversas: ${error.message}';
+      if (error.response?.statusCode == 401) return;
+      errorMessage = describeApiError(
+        error,
+        'Não foi possível carregar as conversas.',
+      );
     } on FormatException catch (error) {
       errorMessage = 'Resposta inválida da API: ${error.message}';
     } finally {
       isLoading = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 }

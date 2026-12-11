@@ -13,13 +13,18 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
+
+  String get _phoneDigits =>
+      _phoneController.text.replaceAll(RegExp(r'\D'), '');
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
@@ -27,6 +32,7 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
       Contact(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
+        phone: _phoneDigits.isEmpty ? null : _phoneDigits,
       ),
     );
   }
@@ -160,8 +166,7 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _save(),
+                  textInputAction: TextInputAction.next,
                   decoration: _inputDecoration(
                     label: 'E-mail',
                     hint: 'ana@empresa.com',
@@ -172,6 +177,26 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
                     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                         .hasMatch(email)) {
                       return 'Informe um e-mail válido';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 14),
+                TextFormField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _save(),
+                  decoration: _inputDecoration(
+                    label: 'WhatsApp (opcional)',
+                    hint: '55 47 99999-0000',
+                    icon: Icons.phone_outlined,
+                  ),
+                  validator: (_) {
+                    final digits = _phoneDigits;
+                    if (digits.isEmpty) return null;
+                    if (!RegExp(r'^[1-9]\d{7,14}$').hasMatch(digits)) {
+                      return 'Informe DDI, DDD e número';
                     }
                     return null;
                   },

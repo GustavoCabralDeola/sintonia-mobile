@@ -8,6 +8,11 @@ class ConversationSession {
     required this.unreadCount,
     this.team,
     this.protocol,
+    this.apiStatus,
+    this.agentId,
+    this.triageSummary,
+    this.sentiment,
+    this.urgency,
   });
 
   final String sessionId;
@@ -19,7 +24,40 @@ class ConversationSession {
   final String? team;
   final String? protocol;
 
+  /// Status do protocolo na API: AGUARDANDO_ATENDENTE, EM_ATENDIMENTO ou ENCERRADA.
+  final String? apiStatus;
+
+  /// Atendente responsável (e-mail), quando o protocolo foi assumido.
+  final String? agentId;
+  final String? triageSummary;
+  final String? sentiment;
+  final String? urgency;
+
+  /// Mesma sessão com outro nome de exibição (ex.: nome do contato).
+  ConversationSession withName(String name) => ConversationSession(
+    sessionId: sessionId,
+    customerName: name,
+    lastMessage: lastMessage,
+    updatedAt: updatedAt,
+    status: status,
+    unreadCount: unreadCount,
+    team: team,
+    protocol: protocol,
+    apiStatus: apiStatus,
+    agentId: agentId,
+    triageSummary: triageSummary,
+    sentiment: sentiment,
+    urgency: urgency,
+  );
+
+  bool get isWaiting => apiStatus == 'AGUARDANDO_ATENDENTE';
+  bool get isClosed => apiStatus == 'ENCERRADA';
+
   String get initials {
+    final digits = customerName.replaceAll(RegExp(r'\D'), '');
+    if (customerName.startsWith('+') && digits.length >= 2) {
+      return digits.substring(digits.length - 2);
+    }
     final names = customerName.trim().split(RegExp(r'\s+'));
     if (names.length == 1) return names.first.substring(0, 1).toUpperCase();
     return '${names.first.substring(0, 1)}${names.last.substring(0, 1)}'
@@ -37,6 +75,94 @@ class ConversationSession {
     }
     return '${date.day.toString().padLeft(2, '0')}/'
         '${date.month.toString().padLeft(2, '0')}';
+  }
+
+  /// Converte um protocolo de GET /api/v1/conversations. [names] liga o
+  /// WhatsApp (dígitos) ao nome de um contato cadastrado no app.
+  factory ConversationSession.fromApi(
+    Map<String, dynamic> json, {
+    Map<String, String> names = const {},
+  }) {
+    final id = json['id'];
+    final status = json['status'];
+    final updated = json['updatedAt'];
+    if (id is! String || status is! String || updated is! num) {
+      throw const FormatException('Protocolo sem id, status ou updatedAt.');
+    }
+    final triage = json['triage'];
+    final summary = triage is Map ? triage['summary'] : null;
+    final sentiment = triage is Map ? triage['sentiment'] : null;
+    final urgency = triage is Map ? triage['urgency'] : null;
+    final queue = json['queue'];
+    return ConversationSession(
+      sessionId: id,
+      customerName:
+          names[_digits(json['contactId'])] ?? formatContact(json['contactId']),
+      lastMessage: summary is String && summary.trim().isNotEmpty
+          ? summary
+          : 'Sem resumo da triagem.',
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(updated.toInt()),
+      status: _statusFromApi(status, json['closeReason']),
+      unreadCount: 0,
+      team: queue is String ? queueLabel(queue) : null,
+      protocol: id.length > 8 ? '#${id.substring(0, 8)}' : '#$id',
+      apiStatus: status,
+      agentId: json['agentId'] as String?,
+      triageSummary: summary is String && summary.trim().isNotEmpty
+          ? summary.trim()
+          : null,
+      sentiment: sentiment is String && sentiment.trim().isNotEmpty
+          ? sentiment.trim()
+          : null,
+      urgency: urgency is String && urgency.trim().isNotEmpty
+          ? urgency.trim()
+          : null,
+    );
+  }
+
+  static ConversationStatus _statusFromApi(String status, Object? closeReason) {
+    switch (status) {
+      case 'AGUARDANDO_ATENDENTE':
+        return ConversationStatus.queue;
+      case 'EM_ATENDIMENTO':
+        return ConversationStatus.transferred;
+      case 'ENCERRADA':
+        return closeReason == 'INATIVIDADE'
+            ? ConversationStatus.expired
+            : ConversationStatus.resolved;
+      default:
+        return ConversationStatus.unresolved;
+    }
+  }
+
+  static String _digits(Object? contactId) => contactId is String
+      ? contactId.split('@').first.replaceAll(RegExp(r'\D'), '')
+      : '';
+
+  /// "5547999990000@s.whatsapp.net" → "+55 47 99999-0000".
+  static String formatContact(Object? contactId) {
+    final raw = contactId is String ? contactId.split('@').first : '';
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 12 || digits.length == 13) {
+      final local = digits.substring(4);
+      final split = local.length - 4;
+      return '+${digits.substring(0, 2)} ${digits.substring(2, 4)} '
+          '${local.substring(0, split)}-${local.substring(split)}';
+    }
+    return digits.isEmpty ? 'Cliente' : '+$digits';
+  }
+
+  static String queueLabel(String queue) {
+    const labels = {
+      'ATENDIMENTO_HUMANO_IMEDIATO': 'Atendimento imediato',
+      'FILA_SUPORTE_N1': 'Suporte N1',
+      'FILA_SUPORTE_N2': 'Suporte N2',
+      'FILA_TECNICA': 'Técnica',
+      'FILA_FINANCEIRO': 'Financeiro',
+      'FILA_COMERCIAL': 'Comercial',
+      'FILA_RETENCAO': 'Retenção',
+    };
+    return labels[queue] ?? queue;
   }
 
   factory ConversationSession.fromJson(Map<String, dynamic> json) {
