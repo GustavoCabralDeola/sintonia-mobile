@@ -1,97 +1,146 @@
-# sintonia-mobile
+# SintonIA Mobile
 
-App Flutter da atendente do SintonIA. Mostra a fila de protocolos que a IA transferiu para atendimento humano. Pelo app, a atendente assume o protocolo, responde ao cliente pelo mesmo WhatsApp e finaliza o atendimento. Ao finalizar, o cliente recebe a pesquisa NPS.
+Aplicativo Flutter desenvolvido para os atendentes do SintonIA. Permite acompanhar a fila de protocolos que foram transferidos pela inteligência artificial para atendimento humano. Pelo aplicativo, a atendente pode assumir um protocolo, responder ao cliente pelo mesmo canal de atendimento (WhatsApp) e finalizar a conversa. Ao finalizar, o cliente recebe uma pesquisa de satisfação (NPS).
 
 ## Conta de acesso
 
-Existe **uma única conta**, criada na administração do SintonIA:
+O aplicativo utiliza uma conta de atendente previamente configurada na administração do SintonIA.
 
-1. Abra a administração (`http://127.0.0.1:4174`, por túnel quando o servidor é remoto).
+1. Acesse o painel administrativo em ambiente local ou de demonstração.
 2. Vá em **Configurações → Atendente do app**.
-3. Informe o e-mail e uma senha de 12 a 256 caracteres (**Gerar** sugere uma) e clique em **Salvar atendente**.
-4. Entre no app com esse e-mail e essa senha.
+3. Informe um e-mail e uma senha de 12 a 256 caracteres. A opção **Gerar** pode sugerir uma senha.
+4. Clique em **Salvar atendente**.
+5. Utilize as credenciais configuradas para entrar no aplicativo.
 
-Salvar outra conta **substitui** a anterior e encerra a sessão aberta no app, que volta para a tela de login. Não existe cadastro pelo app.
+Salvar outra conta substitui a anterior e encerra a sessão aberta no aplicativo, que retorna à tela de login. Não existe cadastro diretamente pelo app.
 
 ## Servidor
 
-O app usa a API em HTTP, na porta 8080 do servidor (serviço `edge` do Compose):
+O aplicativo utiliza uma API HTTP para comunicação com o backend, disponibilizada pelo serviço `edge` da infraestrutura do projeto.
 
-| Situação | URL |
-| --- | --- |
-| Padrão (servidor de demonstração na AWS) | `http://52.44.172.134:8080` |
+| Situação | Configuração |
+|---|---|
+| Servidor de demonstração | URL configurada no ambiente de execução |
 | Outro servidor | `flutter run --dart-define=SINTONIA_API_URL=http://IP:8080` |
 | API local no emulador Android | `flutter run --dart-define=SINTONIA_API_URL=http://10.0.2.2:8080` |
 
-A URL fica em [`lib/core/api/api_client.dart`](lib/core/api/api_client.dart). Como a API não usa TLS, o app libera HTTP sem criptografia: `android:usesCleartextTraffic` no Android e `NSAllowsArbitraryLoads` no iOS. Para produção, publique a API com HTTPS e remova essas exceções.
+A URL da API é configurada em [`lib/core/api/api_client.dart`](lib/core/api/api_client.dart).
 
-## O que o app usa da API
+Durante o desenvolvimento, o aplicativo permite comunicação HTTP sem criptografia por meio das configurações `android:usesCleartextTraffic` no Android e `NSAllowsArbitraryLoads` no iOS.
+
+**Observação:** para ambientes de produção, recomenda-se utilizar HTTPS e remover as exceções de tráfego HTTP sem criptografia.
+
+## O que o app utiliza da API
 
 | Tela | Chamada |
-| --- | --- |
-| Login | `POST /api/v1/auth/login`. Devolve o Bearer, que vale 8 horas e fica só em memória. |
+|---|---|
+| Login | `POST /api/v1/auth/login`. Retorna um token Bearer com validade de 8 horas, armazenado apenas em memória. |
 | Tempo real | `POST /api/v1/auth/ws-ticket` + WebSocket `/ws/v1/events?ticket=…&after=<último id>` ([`realtime_client.dart`](lib/core/realtime/realtime_client.dart)). |
-| Conversas e painel | `GET /api/v1/conversations?limit=200`, recarregada a cada evento do WebSocket. O nome vem dos contatos com o mesmo WhatsApp; sem contato, aparece o número. |
-| Conversa | Abre pela API: `GET /api/v1/conversations/{id}` e `GET .../messages`. Mensagens novas chegam pelo WebSocket (`payload.message`). A primeira resposta a um protocolo da fila faz `POST .../claim`; responder é `POST .../messages`; **Finalizar** é `POST .../close`. |
-| Feedback (NPS) | `GET /api/v1/nps`: notas dos últimos 30 dias, atualizadas com `survey.updated`. |
-| Contatos | `GET`/`POST /api/v1/contacts` e `DELETE /api/v1/contacts/{id}` (toque longo no card). O WhatsApp, opcional, liga o nome aos protocolos. |
-| Conta | Mostra o e-mail logado. **Sair da conta** descarta o token. |
+| Conversas e painel | `GET /api/v1/conversations?limit=200`, recarregada a cada evento do WebSocket. O nome é associado aos contatos com o mesmo WhatsApp; caso não exista contato, é exibido o número. |
+| Conversa | Consulta por `GET /api/v1/conversations/{id}` e `GET .../messages`. Mensagens novas chegam pelo WebSocket (`payload.message`). A primeira resposta a um protocolo da fila executa `POST .../claim`; o envio de mensagens utiliza `POST .../messages`; a finalização utiliza `POST .../close`. |
+| Feedback (NPS) | `GET /api/v1/nps`: consulta as notas dos últimos 30 dias, atualizadas pelo evento `survey.updated`. |
+| Contatos | `GET` / `POST /api/v1/contacts` e `DELETE /api/v1/contacts/{id}` (toque longo no card). O WhatsApp, quando informado, associa o nome aos protocolos. |
+| Conta | Exibe o e-mail da atendente autenticada. A opção **Sair da conta** descarta o token. |
 
 ### Tempo real e recarga
 
-- **App aberto:** o WebSocket entrega os eventos (`conversation.queued`, `conversation.claimed`, `conversation.closed`, `message.*`, `survey.updated`). A lista recarrega pela API; a conversa aberta insere a mensagem do evento na hora.
-- **App em segundo plano:** o socket é fechado.
-- **App de volta ou socket reconectado:** as telas recarregam pela API (evento local `resync`), e o socket reconecta a partir do último evento recebido. A API reenvia o que foi perdido.
-- **Sem WebSocket** (rede ruim): reconexão com espera crescente, de 1 a 30 s. Enquanto isso, a lista recarrega pela API a cada 30 s e a conversa a cada 15 s.
+- **App aberto:** o WebSocket recebe eventos como `conversation.queued`, `conversation.claimed`, `conversation.closed`, `message.*` e `survey.updated`. A lista é atualizada pela API e a conversa aberta recebe as novas mensagens em tempo real.
+- **App em segundo plano:** a conexão WebSocket é encerrada.
+- **App retomado ou socket reconectado:** as telas são atualizadas pela API por meio do evento local `resync`. O WebSocket reconecta a partir do último evento recebido, permitindo recuperar atualizações perdidas.
+- **Sem WebSocket (instabilidade de rede):** o aplicativo tenta reconectar com intervalos crescentes, de 1 a 30 segundos. Enquanto isso, a lista é atualizada pela API a cada 30 segundos e a conversa a cada 15 segundos.
 
-Qualquer `401` (sessão expirada, conta trocada ou removida no painel) leva de volta ao login. O contrato completo está em [backend/README.md](../backend/README.md#contrato-do-painel-flutter).
+Qualquer resposta HTTP `401` (sessão expirada, conta substituída ou removida no painel) redireciona a atendente para a tela de login.
 
-A lista de conversas prioriza as atualizadas mais recentemente. **Todas** omite conversas encerradas, que continuam disponíveis no filtro **Encerradas**. No detalhe, o app exibe `triage.summary`, `triage.sentiment` e `triage.urgency` quando esses campos vêm da API.
+O contrato completo da integração está documentado em [`backend/README.md`](../backend/README.md#contrato-do-painel-flutter).
+
+A lista de conversas prioriza as atualizadas mais recentemente. O filtro **Todas** omite conversas encerradas, que continuam disponíveis no filtro **Encerradas**.
+
+No detalhe da conversa, o aplicativo também exibe informações de triagem fornecidas pela API, como:
+
+- `triage.summary`: resumo da conversa.
+- `triage.sentiment`: sentimento identificado.
+- `triage.urgency`: nível de urgência.
 
 ## Testes
 
+Para executar os testes unitários:
+
 ```sh
-flutter test                                  # unidade: mapeamento das respostas da API
-bash backend/tests/e2e-mobile/run.sh          # integração (na raiz do projeto, só Docker)
+flutter test
 ```
 
-O teste de integração ([`test/integration/api_flow_test.dart`](test/integration/api_flow_test.dart)) sobe a pilha real (API Java, agente Go e WhatsApp simulado) e roda os serviços do app contra ela, imprimindo um passo por linha:
+Para executar os testes de integração (requer Docker):
 
-```
-✔ 1. Login com a conta criada no painel (atendente@demo.local)
-✔ 2. WebSocket conectado em /ws/v1/events
-✔ 3. Cliente pediu atendente → IA transferiu → evento conversation.queued recebido
-✔ 4. Contato cadastrado → lista mostra "Cliente Teste" no lugar do número
-✔ 5. Chat aberto pela API: 2 mensagens no histórico
-✔ 6. Protocolo assumido e resposta enviada (confirmada pelo WebSocket)
-✔ 7. Mensagem do cliente chegou em tempo real pelo WebSocket
-✔ 8. App em segundo plano: socket fechado; cliente escreveu sem o app receber
-✔ 9. App voltou: resync para recarregar pela API + mensagem perdida reenviada
-✔ 10. Chat finalizado, cliente deu nota 10 → painel NPS: 1 resposta(s), NPS 100.0
-✔ 11. Conta trocada no painel → sessão do app derrubada (401) e volta ao login
+```sh
+bash backend/tests/e2e-mobile/run.sh
 ```
 
-Ele testa a comunicação do app (serviços, WebSocket e sessão), não as telas. Para ver as telas, rode o app no emulador ou no celular.
+O teste de integração ([`test/integration/api_flow_test.dart`](test/integration/api_flow_test.dart)) sobe a infraestrutura de testes, composta pela API Java, agente Go e um serviço de WhatsApp simulado, executando os serviços do aplicativo contra esse ambiente.
+
+Os cenários validados incluem:
+
+1. Autenticação da atendente.
+2. Conexão WebSocket.
+3. Transferência de atendimento pela IA.
+4. Cadastro e identificação de contatos.
+5. Consulta ao histórico de mensagens.
+6. Assumir protocolos e enviar respostas.
+7. Recebimento de mensagens em tempo real.
+8. Gerenciamento da conexão em segundo plano.
+9. Reconexão e sincronização de mensagens.
+10. Finalização do atendimento e atualização do NPS.
+11. Encerramento da sessão após alteração da conta.
+
+O teste valida a comunicação do aplicativo (serviços, WebSocket e sessão), não a interface gráfica. Para visualizar as telas, execute o aplicativo em um emulador ou dispositivo físico.
 
 ## Executar
 
+Instale as dependências:
+
 ```sh
 flutter pub get
-flutter run                                   # servidor padrão
-flutter build apk --release                   # APK para instalar no celular de demonstração
+```
+
+Execute o aplicativo:
+
+```sh
+flutter run
+```
+
+Para gerar o APK de demonstração:
+
+```sh
+flutter build apk --release
+```
+
+Para utilizar outro servidor:
+
+```sh
+flutter run --dart-define=SINTONIA_API_URL=http://IP:8080
 ```
 
 O projeto exige Flutter com Dart `^3.14.2`.
 
-## Estrutura
+## Estrutura do projeto
 
 | Pasta | Conteúdo |
-| --- | --- |
-| `lib/core/api` | URL da API, cliente HTTP (Dio) com Bearer e tratamento de `401`. |
-| `lib/core/auth` | Sessão da atendente (token, e-mail e expiração). |
-| `lib/features/login` | Tela, controller e serviço de login. |
-| `lib/features/conversations` | Lista, detalhe, modelos (`fromApi`) e serviço com as rotas do painel. |
-| `lib/core/realtime` | WebSocket de eventos, reconexão e recarga ao voltar ao app. |
-| `lib/features/contacts` | Agenda (API), formulário com WhatsApp e exclusão. |
-| `lib/features/dashboard` | Painel com contagens por status e NPS (API). |
-| `lib/features/account` | Conta logada e saída. |
+|---|---|
+| `lib/core/api` | Configuração da URL da API, cliente HTTP (Dio), autenticação Bearer e tratamento de respostas `401`. |
+| `lib/core/auth` | Gerenciamento da sessão da atendente, token, e-mail e expiração. |
+| `lib/features/login` | Tela, controller e serviço de autenticação. |
+| `lib/features/conversations` | Lista de conversas, detalhes, modelos de dados e integração com as rotas da API. |
+| `lib/core/realtime` | WebSocket, gerenciamento de eventos, reconexão e sincronização. |
+| `lib/features/contacts` | Agenda de contatos, integração com API e gerenciamento de registros. |
+| `lib/features/dashboard` | Painel com indicadores de atendimento e NPS. |
+| `lib/features/account` | Informações da conta autenticada e encerramento de sessão. |
+
+## Tecnologias
+
+- Flutter
+- Dart
+- Dio para comunicação HTTP.
+- WebSocket para comunicação em tempo real.
+- Provider e ChangeNotifier para gerenciamento de estado.
+- Integração com API REST.
+- Arquitetura Feature First.
+
